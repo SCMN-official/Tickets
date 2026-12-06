@@ -13,7 +13,8 @@
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
     body { background: #0b0b0b; color: #f5f5f5; margin: 0; padding: 20px 16px 40px; }
     .top-bar { max-width: 560px; margin: 0 auto 16px; text-align: center; }
-    .brand-title { color: #facc15; font-size: 1.35rem; font-weight: 800; margin: 0 0 4px; }
+    .logo { width: 96px; height: auto; border-radius: 12px; margin-bottom: 6px; }
+    .brand-title { color: #facc15; font-size: 1.35rem; font-weight: 800; margin: 4px 0; }
     .nav-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid #facc15; border-bottom: 1px solid #facc15; padding: 10px 0; margin-top: 10px; }
     .nav-btn { text-decoration: none; color: #f5f5f5; border: 1px solid #facc15; border-radius: 8px; padding: 5px 12px; font-size: 0.85rem; }
     .panel { max-width: 520px; margin: 0 auto; background: #141414; border: 1px solid #facc15; border-radius: 16px; padding: 20px; }
@@ -28,14 +29,21 @@
     .warn { background: #422006; border: 2px solid #eab308; color: #fef08a; }
     .bad { background: #450a0a; border: 2px solid #ef4444; color: #fecaca; }
     .meta { font-size: 0.82rem; color: #bdbdbd; margin-top: 10px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .scmn-footer { max-width: 560px; width: 100%; margin: 36px auto 0; padding-top: 20px; border-top: 1px solid #262626; text-align: center; }
+    .footer-heading { color: #facc15; font-size: 0.95rem; font-weight: 700; margin: 0 0 14px; }
+    .social-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .social-btn { text-decoration: none; color: #f5f5f5; border: 1px solid #facc15; border-radius: 8px; padding: 7px 18px; font-size: 0.9rem; font-weight: 600; transition: 0.2s; }
+    .social-btn:hover { background: #facc15; color: #0b0b0b; }
+    .copyright { color: #facc15; font-size: 0.85rem; margin: 0; }
   </style>
 </head>
 <body>
   <div class="top-bar">
+    <img src="https://scmn-website.onrender.com/static/logo.png" alt="شعار شبكة صُنّاع الإبداع" class="logo" />
     <div class="brand-title">بوابة التحقق ومسح QR — قمة صُنّاع الإبداع 2027</div>
     <div class="nav-row">
       <a class="nav-btn" href="https://scmn-website.onrender.com/">الموقع الرئيسي</a>
-      <a class="nav-btn" href="index.html">التسجيل</a>
+      <a class="nav-btn" href="register.html">التسجيل</a>
       <a class="nav-btn" href="admin.html">الإدارة</a>
     </div>
   </div>
@@ -73,6 +81,16 @@
 
     <div id="scanResult"></div>
   </div>
+
+  <footer class="scmn-footer">
+    <div class="footer-heading">صفحاتنا</div>
+    <div class="social-row">
+      <a class="social-btn" href="https://youtube.com/@creativemakerscm24" target="_blank" rel="noopener">يوتيوب</a>
+      <a class="social-btn" href="https://whatsapp.com/channel/0029Vaqi52zDeON9jRq0Yl0K" target="_blank" rel="noopener">واتساب</a>
+      <a class="social-btn" href="https://www.facebook.com/profile.php?id=61568804985104" target="_blank" rel="noopener">فيسبوك</a>
+    </div>
+    <p class="copyright">&copy; 2026 جميع الحقوق محفوظة</p>
+  </footer>
 
   <script>
     const SUPABASE_URL = "https://bxxpmguovuwbjcrftfec.supabase.co";
