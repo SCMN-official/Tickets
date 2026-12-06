@@ -11,8 +11,13 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-    body { background: #0b0b0b; color: #f5f5f5; margin: 0; padding: 24px 16px; display: flex; justify-content: center; }
-    .wrap { width: 100%; max-width: 420px; text-align: center; }
+    body { background: #0b0b0b; color: #f5f5f5; margin: 0; padding: 20px 16px 32px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+    .top-bar { max-width: 680px; width: 100%; margin: 0 auto 24px; text-align: center; }
+    .logo { width: 96px; height: auto; border-radius: 12px; margin-bottom: 6px; }
+    .nav-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid #facc15; border-bottom: 1px solid #facc15; padding: 8px 0; margin-top: 8px; }
+    .nav-btn { text-decoration: none; color: #f5f5f5; border: 1px solid #facc15; border-radius: 8px; padding: 5px 12px; font-size: 0.82rem; transition: 0.2s; }
+    .nav-btn:hover { background: #facc15; color: #0b0b0b; font-weight: 700; }
+    .wrap { width: 100%; max-width: 420px; text-align: center; margin: auto 0; }
     .ticket { background: #141414; border: 1.5px solid #facc15; border-radius: 16px; padding: 24px 20px; }
     .badge { display: inline-block; background: #facc15; color: #0b0b0b; font-weight: 800; font-size: 0.8rem; padding: 4px 14px; border-radius: 999px; margin-bottom: 12px; }
     .name { font-size: 1.35rem; font-weight: 800; margin: 4px 0; color: #fff; }
@@ -22,12 +27,39 @@
     .state { margin-top: 10px; font-size: 0.88rem; color: #bdbdbd; }
     button { margin-top: 18px; width: 100%; padding: 12px; border: 0; border-radius: 8px; background: #facc15; color: #0b0b0b; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
     .notice { background: #141414; border: 1px solid #facc15; border-radius: 12px; padding: 20px; color: #e5e5e5; }
+    .scmn-footer { max-width: 680px; width: 100%; margin: 36px auto 0; padding-top: 20px; border-top: 1px solid #262626; text-align: center; }
+    .footer-heading { color: #facc15; font-size: 0.95rem; font-weight: 700; margin: 0 0 14px; }
+    .social-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .social-btn { text-decoration: none; color: #f5f5f5; border: 1px solid #facc15; border-radius: 8px; padding: 7px 18px; font-size: 0.9rem; font-weight: 600; transition: 0.2s; }
+    .social-btn:hover { background: #facc15; color: #0b0b0b; }
+    .copyright { color: #facc15; font-size: 0.85rem; margin: 0; }
   </style>
 </head>
 <body>
+  <div class="top-bar">
+    <img src="https://scmn-website.onrender.com/static/logo.png" alt="شعار شبكة صُنّاع الإبداع" class="logo" />
+    <div class="nav-row">
+      <a class="nav-btn" href="https://scmn-website.onrender.com/">الرئيسية</a>
+      <a class="nav-btn" href="https://scmn-website.onrender.com/podcasts">البودكاستات</a>
+      <a class="nav-btn" href="https://scmn-website.onrender.com/summaries">الملخصات</a>
+      <a class="nav-btn" href="https://scmn-website.onrender.com/articles">قسم المحتوى المكتوب</a>
+      <a class="nav-btn" href="https://scmn-website.onrender.com/contact">اتصل بنا</a>
+    </div>
+  </div>
+
   <div class="wrap" id="app">
     <div class="notice">جاري تحميل بيانات التذكرة...</div>
   </div>
+
+  <footer class="scmn-footer">
+    <div class="footer-heading">صفحاتنا</div>
+    <div class="social-row">
+      <a class="social-btn" href="https://youtube.com/@creativemakerscm24" target="_blank" rel="noopener">يوتيوب</a>
+      <a class="social-btn" href="https://whatsapp.com/channel/0029Vaqi52zDeON9jRq0Yl0K" target="_blank" rel="noopener">واتساب</a>
+      <a class="social-btn" href="https://www.facebook.com/profile.php?id=61568804985104" target="_blank" rel="noopener">فيسبوك</a>
+    </div>
+    <p class="copyright">&copy; 2026 جميع الحقوق محفوظة</p>
+  </footer>
 
   <script>
     const SUPABASE_URL = "https://bxxpmguovuwbjcrftfec.supabase.co";
