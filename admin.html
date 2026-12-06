@@ -12,7 +12,8 @@
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
     body { background: #0b0b0b; color: #f5f5f5; margin: 0; padding: 20px 16px 48px; }
     .top-bar { max-width: 1100px; margin: 0 auto 20px; text-align: center; }
-    .brand-title { color: #facc15; font-size: 1.45rem; font-weight: 800; margin: 0 0 4px; }
+    .logo { width: 96px; height: auto; border-radius: 12px; margin-bottom: 6px; }
+    .brand-title { color: #facc15; font-size: 1.45rem; font-weight: 800; margin: 4px 0; }
     .nav-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid #facc15; border-bottom: 1px solid #facc15; padding: 10px 0; margin-top: 10px; }
     .nav-btn { text-decoration: none; color: #f5f5f5; border: 1px solid #facc15; border-radius: 8px; padding: 6px 14px; font-size: 0.85rem; }
     .nav-btn.active, .nav-btn:hover { background: #facc15; color: #0b0b0b; font-weight: 700; }
@@ -43,14 +44,21 @@
     .actions { display: flex; gap: 6px; }
     .err { color: #fca5a5; margin-top: 10px; font-size: 0.88rem; }
     .ltr { font-family: monospace; direction: ltr; display: inline-block; }
+    .scmn-footer { max-width: 1100px; width: 100%; margin: 36px auto 0; padding-top: 20px; border-top: 1px solid #262626; text-align: center; }
+    .footer-heading { color: #facc15; font-size: 0.95rem; font-weight: 700; margin: 0 0 14px; }
+    .social-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .social-btn { text-decoration: none; color: #f5f5f5; border: 1px solid #facc15; border-radius: 8px; padding: 7px 18px; font-size: 0.9rem; font-weight: 600; transition: 0.2s; }
+    .social-btn:hover { background: #facc15; color: #0b0b0b; }
+    .copyright { color: #facc15; font-size: 0.85rem; margin: 0; }
   </style>
 </head>
 <body>
   <div class="top-bar">
+    <img src="https://scmn-website.onrender.com/static/logo.png" alt="شعار شبكة صُنّاع الإبداع" class="logo" />
     <div class="brand-title">لوحة إدارة التسجيل والتذاكر — قمة صُنّاع الإبداع 2027</div>
     <div class="nav-row">
       <a class="nav-btn" href="https://scmn-website.onrender.com/">الموقع الرئيسي</a>
-      <a class="nav-btn" href="index.html">التسجيل</a>
+      <a class="nav-btn" href="register.html">التسجيل</a>
       <a class="nav-btn active" href="admin.html">الإدارة</a>
       <a class="nav-btn" href="scan.html">ماسح الدخول</a>
     </div>
@@ -111,6 +119,16 @@
       </table>
     </div>
   </div>
+
+  <footer class="scmn-footer">
+    <div class="footer-heading">صفحاتنا</div>
+    <div class="social-row">
+      <a class="social-btn" href="https://youtube.com/@creativemakerscm24" target="_blank" rel="noopener">يوتيوب</a>
+      <a class="social-btn" href="https://whatsapp.com/channel/0029Vaqi52zDeON9jRq0Yl0K" target="_blank" rel="noopener">واتساب</a>
+      <a class="social-btn" href="https://www.facebook.com/profile.php?id=61568804985104" target="_blank" rel="noopener">فيسبوك</a>
+    </div>
+    <p class="copyright">&copy; 2026 جميع الحقوق محفوظة</p>
+  </footer>
 
   <script>
     const SUPABASE_URL = "https://bxxpmguovuwbjcrftfec.supabase.co";
