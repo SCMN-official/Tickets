@@ -9,32 +9,54 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-    body { background: #0b0b0b; color: #f5f5f5; margin: 0; padding: 20px 16px; min-height: 100vh; display: flex; flex-direction: column; }
-    .top-bar { max-width: 560px; width: 100%; margin: 0 auto 32px; text-align: center; }
-    .brand-title { color: #facc15; font-size: 1.5rem; font-weight: 800; margin: 8px 0 4px; }
+    body { background: #0b0b0b; color: #f5f5f5; margin: 0; padding: 20px 16px 28px; min-height: 100vh; display: flex; flex-direction: column; }
+    .top-bar { max-width: 680px; width: 100%; margin: 0 auto 32px; text-align: center; }
+    .logo { width: 110px; height: auto; border-radius: 12px; margin-bottom: 8px; }
+    .brand-title { color: #facc15; font-size: 1.5rem; font-weight: 800; margin: 4px 0; }
     .brand-sub { color: #bdbdbd; font-size: 0.9rem; margin: 0 0 14px; }
     .nav-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid #facc15; border-bottom: 1px solid #facc15; padding: 10px 0; }
-    .nav-btn { text-decoration: none; color: #f5f5f5; border: 1px solid #facc15; border-radius: 8px; padding: 6px 14px; font-size: 0.85rem; transition: 0.2s; }
+    .nav-btn { text-decoration: none; color: #f5f5f5; border: 1px solid #facc15; border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; transition: 0.2s; }
     .nav-btn:hover { background: #facc15; color: #0b0b0b; font-weight: 700; }
     .hero-card { max-width: 520px; width: 100%; margin: auto; background: #141414; border: 1.5px solid #facc15; border-radius: 16px; padding: 40px 24px; text-align: center; }
     .badge { display: inline-block; background: rgba(250, 204, 21, 0.15); border: 1px solid #facc15; color: #facc15; font-weight: 700; font-size: 0.85rem; padding: 4px 16px; border-radius: 999px; margin-bottom: 16px; }
     h1 { color: #facc15; font-size: 2.2rem; font-weight: 800; margin: 0 0 12px; }
-    p { color: #bdbdbd; font-size: 1rem; line-height: 1.7; margin: 0; }
+    p.desc { color: #bdbdbd; font-size: 1rem; line-height: 1.7; margin: 0; }
+    .scmn-footer { max-width: 680px; width: 100%; margin: 36px auto 0; padding-top: 20px; border-top: 1px solid #262626; text-align: center; }
+    .footer-heading { color: #facc15; font-size: 0.95rem; font-weight: 700; margin: 0 0 14px; }
+    .social-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .social-btn { text-decoration: none; color: #f5f5f5; border: 1px solid #facc15; border-radius: 8px; padding: 7px 18px; font-size: 0.9rem; font-weight: 600; transition: 0.2s; }
+    .social-btn:hover { background: #facc15; color: #0b0b0b; }
+    .copyright { color: #facc15; font-size: 0.85rem; margin: 0; }
   </style>
 </head>
 <body>
   <div class="top-bar">
+    <img src="https://scmn-website.onrender.com/static/logo.png" alt="شعار شبكة صُنّاع الإبداع" class="logo" />
     <div class="brand-title">قمة صُنّاع الإبداع الأولى 2027م</div>
     <div class="brand-sub">شبكة صُنّاع الإبداع الإعلامية</div>
     <div class="nav-row">
-      <a class="nav-btn" href="https://scmn-website.onrender.com/">العودة للموقع الرئيسي</a>
+      <a class="nav-btn" href="https://scmn-website.onrender.com/">الرئيسية</a>
+      <a class="nav-btn" href="https://scmn-website.onrender.com/podcasts">البودكاستات</a>
+      <a class="nav-btn" href="https://scmn-website.onrender.com/summaries">الملخصات</a>
+      <a class="nav-btn" href="https://scmn-website.onrender.com/articles">قسم المحتوى المكتوب</a>
+      <a class="nav-btn" href="https://scmn-website.onrender.com/contact">اتصل بنا</a>
     </div>
   </div>
 
   <div class="hero-card">
     <div class="badge">بوابة التذاكر الإلكترونية</div>
     <h1>قريباً...</h1>
-    <p>نعمل حالياً على تجهيز بوابة التسجيل وحجز التذاكر لقمة صُنّاع الإبداع الأولى 2027م. ترقبوا الإعلان عن فتح باب الحجز عبر منصاتنا الرسمية.</p>
+    <p class="desc">نعمل حالياً على تجهيز بوابة التسجيل وحجز التذاكر لقمة صُنّاع الإبداع الأولى 2027م. ترقبوا الإعلان عن فتح باب الحجز عبر منصاتنا الرسمية.</p>
   </div>
+
+  <footer class="scmn-footer">
+    <div class="footer-heading">صفحاتنا</div>
+    <div class="social-row">
+      <a class="social-btn" href="https://youtube.com/@creativemakerscm24" target="_blank" rel="noopener">يوتيوب</a>
+      <a class="social-btn" href="https://whatsapp.com/channel/0029Vaqi52zDeON9jRq0Yl0K" target="_blank" rel="noopener">واتساب</a>
+      <a class="social-btn" href="https://www.facebook.com/profile.php?id=61568804985104" target="_blank" rel="noopener">فيسبوك</a>
+    </div>
+    <p class="copyright">&copy; 2026 جميع الحقوق محفوظة</p>
+  </footer>
 </body>
 </html>
