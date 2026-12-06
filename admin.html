@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة التذاكر — قمة صُنّاع الإبداع 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { background: #0b0b0b; color: #f5f5f5; margin: 0; padding: 20px 16px 48px; }
+    .top-bar { max-width: 1100px; margin: 0 auto 20px; text-align: center; }
+    .brand-title { color: #facc15; font-size: 1.45rem; font-weight: 800; margin: 0 0 4px; }
+    .nav-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid #facc15; border-bottom: 1px solid #facc15; padding: 10px 0; margin-top: 10px; }
+    .nav-btn { text-decoration: none; color: #f5f5f5; border: 1px solid #facc15; border-radius: 8px; padding: 6px 14px; font-size: 0.85rem; }
+    .nav-btn.active, .nav-btn:hover { background: #facc15; color: #0b0b0b; font-weight: 700; }
+    .panel { max-width: 1100px; margin: 0 auto; background: #141414; border: 1px solid #facc15; border-radius: 16px; padding: 20px; }
+    .login-box { max-width: 400px; margin: 24px auto; }
+    label { display: block; margin-top: 12px; margin-bottom: 5px; font-size: 0.9rem; color: #e5e5e5; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #3a3a3a; background: #0d0d0d; color: #fff; font-size: 0.92rem; }
+    button { padding: 8px 14px; border-radius: 8px; border: 0; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+    .btn-gold { background: #facc15; color: #0b0b0b; }
+    .btn-outline { background: transparent; color: #facc15; border: 1px solid #facc15; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; }
+    .filters input, .filters select { width: auto; min-width: 180px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .stat { background: #0d0d0d; border: 1px solid #2b2b2b; border-radius: 10px; padding: 12px; text-align: center; }
+    .stat .num { font-size: 1.4rem; font-weight: 800; color: #facc15; }
+    .stat .lbl { font-size: 0.82rem; color: #bdbdbd; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid #262626; padding: 10px 8px; text-align: right; white-space: nowrap; }
+    th { color: #facc15; background: #0e0e0e; }
+    .tag { padding: 3px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .pending { background: #422006; color: #fde047; }
+    .approved { background: #052e16; color: #4ade80; }
+    .rejected { background: #450a0a; color: #fca5a5; }
+    .actions { display: flex; gap: 6px; }
+    .err { color: #fca5a5; margin-top: 10px; font-size: 0.88rem; }
+    .ltr { font-family: monospace; direction: ltr; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand-title">لوحة إدارة التسجيل والتذاكر — قمة صُنّاع الإبداع 2027</div>
+    <div class="nav-row">
+      <a class="nav-btn" href="https://scmn-website.onrender.com/">الموقع الرئيسي</a>
+      <a class="nav-btn" href="index.html">التسجيل</a>
+      <a class="nav-btn active" href="admin.html">الإدارة</a>
+      <a class="nav-btn" href="scan.html">ماسح الدخول</a>
+    </div>
+  </div>
+
+  <div id="loginView" class="panel login-box">
+    <h2 style="margin:0 0 8px; color:#facc15;">تسجيل دخول الإدارة</h2>
+    <form id="loginForm">
+      <label for="email">البريد الإلكتروني</label>
+      <input id="email" type="email" dir="ltr" required />
+      <label for="password">كلمة المرور</label>
+      <input id="password" type="password" dir="ltr" required />
+      <button class="btn-gold" type="submit" style="width:100%; margin-top:16px; padding:11px;">دخول</button>
+    </form>
+    <div id="loginErr" class="err"></div>
+  </div>
+
+  <div id="dashView" class="panel" style="display:none;">
+    <div class="toolbar">
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="بحث بالاسم، الهاتف، أو الرمز..." />
+        <select id="statusFilter">
+          <option value="all">كل الحالات</option>
+          <option value="pending">قيد المراجعة</option>
+          <option value="approved">معتمدة</option>
+          <option value="rejected">مرفوضة</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="refreshBtn" class="btn-outline" type="button">تحديث</button>
+        <button id="exportCsvBtn" class="btn-gold" type="button">تصدير CSV (نسخة احتياطية)</button>
+        <button id="logoutBtn" class="btn-outline" type="button">خروج</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="stTotal">0</div><div class="lbl">إجمالي الطلبات</div></div>
+      <div class="stat"><div class="num" id="stPending">0</div><div class="lbl">قيد المراجعة</div></div>
+      <div class="stat"><div class="num" id="stApproved">0</div><div class="lbl">معتمدة</div></div>
+      <div class="stat"><div class="num" id="stCheckedIn">0</div><div class="lbl">تم دخولهم</div></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الرمز</th>
+            <th>الاسم</th>
+            <th>الهاتف</th>
+            <th>الفئة</th>
+            <th>مرجع التحويل</th>
+            <th>الحالة</th>
+            <th>الدخول</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="rowsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://bxxpmguovuwbjcrftfec.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Xd-aiQ-pS-NbolFg-_OvnQ_kk85Ha3I";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const CATEGORY_AR = {
+      "Content Creator & Media": "صُنّاع المحتوى والإعلام",
+      "Youth & Interested Audience": "الشباب والجمهور المهتم",
+      "Entrepreneurs & Project Owners": "رواد الأعمال وأصحاب المشروعات",
+      "Artists & Creatives": "الفنانون والمبدعون",
+      "Institutions, Companies & Partners": "المؤسسات والشركات والشركاء",
+      "Guests, Speakers & Media": "الضيوف والمتحدثون والإعلاميون"
+    };
+
+    const STATUS_AR = {
+      pending: "قيد المراجعة",
+      approved: "معتمدة",
+      rejected: "مرفوضة"
+    };
+
+    let allTickets = [];
+
+    const loginView = document.getElementById("loginView");
+    const dashView = document.getElementById("dashView");
+    const rowsBody = document.getElementById("rowsBody");
+
+    function getTicketUrl(token) {
+      const base = new URL("ticket.html", window.location.href);
+      base.searchParams.set("t", token);
+      return base.toString();
+    }
+
+    function normalizePhoneForWa(phone) {
+      return String(phone || "").replace(/[^\d]/g, "");
+    }
+
+    function makeWaUrl(t) {
+      const digits = normalizePhoneForWa(t.phone);
+      const link = getTicketUrl(t.token);
+      const text = encodeURIComponent(
+        `مرحباً ${t.full_name}، تم اعتماد تسجيلك في قمة صُنّاع الإبداع الأولى 2027م.\nرمز التذكرة: ${t.token}\nرابط التذكرة ورمز QR:\n${link}`
+      );
+      return `https://wa.me/${digits}?text=${text}`;
+    }
+
+    function renderStats(list) {
+      document.getElementById("stTotal").textContent = list.length;
+      document.getElementById("stPending").textContent = list.filter(x => x.status === "pending").length;
+      document.getElementById("stApproved").textContent = list.filter(x => x.status === "approved").length;
+      document.getElementById("stCheckedIn").textContent = list.filter(x => x.checked_in).length;
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const st = document.getElementById("statusFilter").value;
+
+      const filtered = allTickets.filter(t => {
+        const matchStatus = st === "all" || t.status === st;
+        const matchQuery = !q ||
+          (t.full_name || "").toLowerCase().includes(q) ||
+          (t.phone || "").toLowerCase().includes(q) ||
+          (t.token || "").toLowerCase().includes(q) ||
+          (t.payment_ref || "").toLowerCase().includes(q);
+        return matchStatus && matchQuery;
+      });
+
+      rowsBody.innerHTML = "";
+      for (const t of filtered) {
+        const tr = document.createElement("tr");
+
+        const tdTok = document.createElement("td");
+        tdTok.innerHTML = `<span class="ltr">${t.token}</span>`;
+
+        const tdName = document.createElement("td");
+        tdName.textContent = t.full_name;
+
+        const tdPhone = document.createElement("td");
+        tdPhone.innerHTML = `<span class="ltr">${t.phone}</span>`;
+
+        const tdCat = document.createElement("td");
+        tdCat.textContent = CATEGORY_AR[t.category] || t.category;
+
+        const tdPay = document.createElement("td");
+        tdPay.innerHTML = `<span class="ltr">${t.payment_ref || "—"}</span>`;
+
+        const tdStatus = document.createElement("td");
+        tdStatus.innerHTML = `<span class="tag ${t.status}">${STATUS_AR[t.status] || t.status}</span>`;
+
+        const tdIn = document.createElement("td");
+        tdIn.textContent = t.checked_in ? "دخل" : "لم يدخل";
+
+        const tdAct = document.createElement("td");
+        const actDiv = document.createElement("div");
+        actDiv.className = "actions";
+
+        const approveBtn = document.createElement("button");
+        approveBtn.className = "btn-green";
+        approveBtn.textContent = "اعتماد";
+        approveBtn.onclick = () => setStatus(t.id, "approved");
+
+        const rejectBtn = document.createElement("button");
+        rejectBtn.className = "btn-red";
+        rejectBtn.textContent = "رفض";
+        rejectBtn.onclick = () => setStatus(t.id, "rejected");
+
+        const waLink = document.createElement("a");
+        waLink.href = makeWaUrl(t);
+        waLink.target = "_blank";
+        waLink.rel = "noopener";
+        waLink.className = "nav-btn";
+        waLink.style.padding = "5px 10px";
+        waLink.textContent = "واتساب";
+
+        actDiv.append(approveBtn, rejectBtn, waLink);
+        tdAct.appendChild(actDiv);
+
+        tr.append(tdTok, tdName, tdPhone, tdCat, tdPay, tdStatus, tdIn, tdAct);
+        rowsBody.appendChild(tr);
+      }
+    }
+
+    async function setStatus(id, status) {
+      const { error } = await sb.from("tickets").update({ status }).eq("id", id);
+      if (error) return alert("خطأ أثناء التحديث: " + error.message);
+      await loadTickets();
+    }
+
+    async function loadTickets() {
+      const { data, error } = await sb
+        .from("tickets")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) return alert("خطأ في جلب البيانات: " + error.message);
+      allTickets = data || [];
+      renderStats(allTickets);
+      renderTable();
+    }
+
+    function exportCsv() {
+      const headers = ["token", "full_name", "phone", "email", "category", "payment_ref", "status", "checked_in"];
+      const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const lines = [
+        headers.join(","),
+        ...allTickets.map(r => headers.map(h => escapeCsv(r[h])).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "scm-summit-2027-tickets.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("loginErr").textContent = "";
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      });
+      if (error) {
+        document.getElementById("loginErr").textContent = "بيانات الدخول غير صحيحة: " + error.message;
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => sb.auth.signOut());
+    document.getElementById("refreshBtn").addEventListener("click", loadTickets);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("statusFilter").addEventListener("change", renderTable);
+
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      if (session) {
+        loginView.style.display = "none";
+        dashView.style.display = "block";
+        await loadTickets();
+      } else {
+        dashView.style.display = "none";
+        loginView.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>

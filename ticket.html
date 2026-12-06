@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تذكرة دخول قمة صُنّاع الإبداع 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { background: #0b0b0b; color: #f5f5f5; margin: 0; padding: 24px 16px; display: flex; justify-content: center; }
+    .wrap { width: 100%; max-width: 420px; text-align: center; }
+    .ticket { background: #141414; border: 1.5px solid #facc15; border-radius: 16px; padding: 24px 20px; }
+    .badge { display: inline-block; background: #facc15; color: #0b0b0b; font-weight: 800; font-size: 0.8rem; padding: 4px 14px; border-radius: 999px; margin-bottom: 12px; }
+    .name { font-size: 1.35rem; font-weight: 800; margin: 4px 0; color: #fff; }
+    .cat { color: #facc15; font-size: 0.95rem; margin-bottom: 18px; font-weight: 600; }
+    .qr-box { background: #fff; padding: 14px; border-radius: 12px; display: inline-flex; justify-content: center; align-items: center; }
+    .tok { margin-top: 14px; font-family: monospace; font-size: 1.05rem; letter-spacing: 1px; color: #facc15; direction: ltr; }
+    .state { margin-top: 10px; font-size: 0.88rem; color: #bdbdbd; }
+    button { margin-top: 18px; width: 100%; padding: 12px; border: 0; border-radius: 8px; background: #facc15; color: #0b0b0b; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+    .notice { background: #141414; border: 1px solid #facc15; border-radius: 12px; padding: 20px; color: #e5e5e5; }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <div class="notice">جاري تحميل بيانات التذكرة...</div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://bxxpmguovuwbjcrftfec.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Xd-aiQ-pS-NbolFg-_OvnQ_kk85Ha3I";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const CATEGORY_AR = {
+      "Content Creator & Media": "صُنّاع المحتوى والإعلام",
+      "Youth & Interested Audience": "الشباب والجمهور المهتم",
+      "Entrepreneurs & Project Owners": "رواد الأعمال وأصحاب المشروعات",
+      "Artists & Creatives": "الفنانون والمبدعون",
+      "Institutions, Companies & Partners": "المؤسسات والشركات والشركاء",
+      "Guests, Speakers & Media": "الضيوف والمتحدثون والإعلاميون"
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const tokenParam = (params.get("t") || "").trim().toUpperCase();
+    const app = document.getElementById("app");
+
+    function renderNotice(text) {
+      app.innerHTML = `<div class="notice">${text}</div>`;
+    }
+
+    async function loadTicket() {
+      if (!tokenParam) {
+        return renderNotice("رابط التذكرة غير مكتمل. تأكد من فتح الرابط المرسل إليك.");
+      }
+
+      const { data, error } = await sb.rpc("get_ticket_by_token", { p_token: tokenParam });
+      if (error) return renderNotice(`خطأ في التحقق من التذكرة: ${error.message}`);
+
+      const ticket = Array.isArray(data) ? data[0] : data;
+      if (!ticket) {
+        return renderNotice("التذكرة غير موجودة أو لم يتم اعتمادها بعد.");
+      }
+
+      const categoryLabel = CATEGORY_AR[ticket.category] || ticket.category;
+
+      app.innerHTML = `
+        <div class="ticket">
+          <div class="badge">قمة صُنّاع الإبداع الأولى 2027م</div>
+          <div class="name" id="tName"></div>
+          <div class="cat" id="tCat"></div>
+          <div class="qr-box" id="qrContainer"></div>
+          <div class="tok" id="tTok"></div>
+          <div class="state">${ticket.checked_in ? "الحالة: تم تسجيل الدخول مسبقاً" : "الحالة: تذكرة صالحة للدخول"}</div>
+        </div>
+        <button id="downloadBtn" type="button">حفظ التذكرة كصورة (PNG)</button>
+      `;
+
+      document.getElementById("tName").textContent = ticket.full_name;
+      document.getElementById("tCat").textContent = categoryLabel;
+      document.getElementById("tTok").textContent = ticket.token;
+
+      const qrContainer = document.getElementById("qrContainer");
+      new QRCode(qrContainer, {
+        text: ticket.token,
+        width: 200,
+        height: 200,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      document.getElementById("downloadBtn").addEventListener("click", () => {
+        const qrImg = qrContainer.querySelector("img");
+        const qrCanvas = qrContainer.querySelector("canvas");
+
+        const drawPass = (qrSource) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 600;
+          canvas.height = 820;
+          const ctx = canvas.getContext("2d");
+
+          ctx.fillStyle = "#0b0b0b";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.strokeStyle = "#facc15";
+          ctx.lineWidth = 4;
+          ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+          ctx.fillStyle = "#facc15";
+          ctx.font = "bold 24px Cairo, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("قمة صُنّاع الإبداع الأولى 2027م", 300, 95);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 32px Cairo, sans-serif";
+          ctx.fillText(ticket.full_name, 300, 165);
+
+          ctx.fillStyle = "#facc15";
+          ctx.font = "22px Cairo, sans-serif";
+          ctx.fillText(categoryLabel, 300, 215);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(160, 255, 280, 280);
+          ctx.drawImage(qrSource, 180, 275, 240, 240);
+
+          ctx.fillStyle = "#facc15";
+          ctx.font = "bold 28px monospace";
+          ctx.fillText(ticket.token, 300, 605);
+
+          ctx.fillStyle = "#bdbdbd";
+          ctx.font = "20px Cairo, sans-serif";
+          ctx.fillText("يرجى إبراز رمز QR عند بوابة الدخول", 300, 665);
+
+          const link = document.createElement("a");
+          link.download = `${ticket.token}.png`;
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+        };
+
+        if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) drawPass(qrImg);
+        else if (qrCanvas) drawPass(qrCanvas);
+      });
+    }
+
+    loadTicket();
+  </script>
+</body>
+</html>

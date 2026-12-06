@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حجز تذاكر قمة صُنّاع الإبداع 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { background: #0b0b0b; color: #f5f5f5; margin: 0; padding: 20px 16px 40px; }
+    .top-bar { max-width: 560px; margin: 0 auto 20px; text-align: center; }
+    .brand-title { color: #facc15; font-size: 1.5rem; font-weight: 800; margin: 8px 0 4px; }
+    .brand-sub { color: #bdbdbd; font-size: 0.9rem; margin: 0 0 14px; }
+    .nav-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid #facc15; border-bottom: 1px solid #facc15; padding: 10px 0; }
+    .nav-btn { text-decoration: none; color: #f5f5f5; border: 1px solid #facc15; border-radius: 8px; padding: 6px 14px; font-size: 0.85rem; transition: 0.2s; }
+    .nav-btn:hover, .nav-btn.active { background: #facc15; color: #0b0b0b; font-weight: 700; }
+    .card { max-width: 520px; margin: 0 auto; background: #141414; border: 1px solid #facc15; border-radius: 16px; padding: 24px; }
+    h2 { color: #facc15; margin: 0 0 6px; font-size: 1.2rem; }
+    p.hint { margin: 0 0 18px; color: #a3a3a3; font-size: 0.88rem; }
+    label { display: block; margin-top: 14px; margin-bottom: 6px; font-size: 0.9rem; color: #e5e5e5; font-weight: 600; }
+    input, select { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid #3a3a3a; background: #0d0d0d; color: #fff; font-size: 0.95rem; }
+    input:focus, select:focus { outline: none; border-color: #facc15; }
+    button.primary { width: 100%; margin-top: 22px; padding: 12px; border: 0; border-radius: 8px; background: #facc15; color: #0b0b0b; font-weight: 800; font-size: 1rem; cursor: pointer; }
+    button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .msg { margin-top: 18px; padding: 14px; border-radius: 10px; font-size: 0.9rem; line-height: 1.6; }
+    .ok { background: #13261a; border: 1px solid #2e6f40; color: #dcfce7; }
+    .err { background: #2e1212; border: 1px solid #7f1d1d; color: #fecaca; }
+    code { background: #000; padding: 2px 8px; border-radius: 4px; color: #facc15; font-family: monospace; direction: ltr; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand-title">قمة صُنّاع الإبداع الأولى 2027م</div>
+    <div class="brand-sub">نظام التسجيل وحجز التذاكر الإلكتروني — شبكة صُنّاع الإبداع الإعلامية</div>
+    <div class="nav-row">
+      <a class="nav-btn" href="https://scmn-website.onrender.com/">الموقع الرئيسي</a>
+      <a class="nav-btn active" href="index.html">حجز تذكرة</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>نموذج التسجيل الإلكتروني</h2>
+    <p class="hint">أدخل بياناتك ورقم مرجع التحويل بدقة. سيتم تفعيل رمز QR الخاص بتذكرتك فور مطابقة التحويل واعتماد التسجيل.</p>
+
+    <form id="regForm">
+      <label for="full_name">الاسم الرباعي الكامل *</label>
+      <input id="full_name" type="text" required placeholder="مثال: أحمد محمد علي عثمان" />
+
+      <label for="phone">رقم الهاتف (واتساب) *</label>
+      <input id="phone" type="tel" dir="ltr" style="text-align:right" required placeholder="+249..." />
+
+      <label for="email">البريد الإلكتروني (اختياري)</label>
+      <input id="email" type="email" dir="ltr" style="text-align:right" placeholder="name@example.com" />
+
+      <label for="category">فئة الحضور *</label>
+      <select id="category" required>
+        <option value="" disabled selected>اختر الفئة المناسبة</option>
+        <option value="Content Creator & Media">صُنّاع المحتوى والإعلام</option>
+        <option value="Youth & Interested Audience">الشباب والجمهور المهتم</option>
+        <option value="Entrepreneurs & Project Owners">رواد الأعمال وأصحاب المشروعات</option>
+        <option value="Artists & Creatives">الفنانون والمبدعون</option>
+        <option value="Institutions, Companies & Partners">المؤسسات والشركات والشركاء</option>
+        <option value="Guests, Speakers & Media">الضيوف والمتحدثون والإعلاميون</option>
+      </select>
+
+      <label for="payment_ref">رقم مرجع التحويل *</label>
+      <input id="payment_ref" type="text" required placeholder="مثال: رقم عملية التحويل أو الإشعار" />
+
+      <button id="submitBtn" class="primary" type="submit">إرسال طلب التسجيل</button>
+    </form>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://bxxpmguovuwbjcrftfec.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Xd-aiQ-pS-NbolFg-_OvnQ_kk85Ha3I";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function generateToken() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let rand = "";
+      const bytes = new Uint8Array(6);
+      crypto.getRandomValues(bytes);
+      for (const b of bytes) rand += chars[b % chars.length];
+      return `SCM27-${rand}`;
+    }
+
+    const form = document.getElementById("regForm");
+    const btn = document.getElementById("submitBtn");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      result.innerHTML = "";
+
+      const paymentRef = document.getElementById("payment_ref").value.trim();
+      if (!paymentRef) {
+        result.innerHTML = `<div class="msg err">يرجى إدخال رقم مرجع التحويل لإتمام التسجيل.</div>`;
+        return;
+      }
+
+      btn.disabled = true;
+      const token = generateToken();
+      const payload = {
+        token,
+        full_name: document.getElementById("full_name").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        email: document.getElementById("email").value.trim() || null,
+        category: document.getElementById("category").value,
+        payment_ref: paymentRef,
+        status: "pending",
+        checked_in: false,
+        checked_in_at: null
+      };
+
+      const { error } = await sb.from("tickets").insert(payload);
+      btn.disabled = false;
+
+      if (error) {
+        result.innerHTML = `<div class="msg err">حدث خطأ أثناء التسجيل: ${error.message}</div>`;
+        return;
+      }
+
+      form.reset();
+      result.innerHTML = `
+        <div class="msg ok">
+          <strong>تم استلام طلب تسجيلك بنجاح!</strong><br />
+          رقم المرجع الخاص بك: <code>${token}</code><br />
+          حالة التذكرة: <strong>قيد المراجعة</strong>. سيصلك رابط التذكرة ورمز QR فور تأكيد التحويل.
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

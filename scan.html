@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ماسح الدخول — قمة صُنّاع الإبداع 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { background: #0b0b0b; color: #f5f5f5; margin: 0; padding: 20px 16px 40px; }
+    .top-bar { max-width: 560px; margin: 0 auto 16px; text-align: center; }
+    .brand-title { color: #facc15; font-size: 1.35rem; font-weight: 800; margin: 0 0 4px; }
+    .nav-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid #facc15; border-bottom: 1px solid #facc15; padding: 10px 0; margin-top: 10px; }
+    .nav-btn { text-decoration: none; color: #f5f5f5; border: 1px solid #facc15; border-radius: 8px; padding: 5px 12px; font-size: 0.85rem; }
+    .panel { max-width: 520px; margin: 0 auto; background: #141414; border: 1px solid #facc15; border-radius: 16px; padding: 20px; }
+    label { display: block; margin-top: 12px; margin-bottom: 5px; font-size: 0.9rem; }
+    input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #3a3a3a; background: #0d0d0d; color: #fff; font-size: 0.95rem; }
+    button { padding: 10px 14px; border-radius: 8px; border: 0; font-weight: 800; cursor: pointer; font-size: 0.9rem; }
+    .btn-gold { background: #facc15; color: #0b0b0b; }
+    .btn-outline { background: transparent; color: #facc15; border: 1px solid #facc15; }
+    #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; margin-top: 12px; }
+    .result-box { margin-top: 16px; padding: 16px; border-radius: 12px; text-align: center; font-size: 0.95rem; line-height: 1.6; }
+    .ok { background: #052e16; border: 2px solid #22c55e; color: #dcfce7; }
+    .warn { background: #422006; border: 2px solid #eab308; color: #fef08a; }
+    .bad { background: #450a0a; border: 2px solid #ef4444; color: #fecaca; }
+    .meta { font-size: 0.82rem; color: #bdbdbd; margin-top: 10px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand-title">بوابة التحقق ومسح QR — قمة صُنّاع الإبداع 2027</div>
+    <div class="nav-row">
+      <a class="nav-btn" href="https://scmn-website.onrender.com/">الموقع الرئيسي</a>
+      <a class="nav-btn" href="index.html">التسجيل</a>
+      <a class="nav-btn" href="admin.html">الإدارة</a>
+    </div>
+  </div>
+
+  <div id="loginBox" class="panel" style="max-width:400px;">
+    <h2 style="margin:0 0 8px; color:#facc15;">تسجيل دخول فريق الاستقبال</h2>
+    <form id="loginForm">
+      <label for="email">البريد الإلكتروني</label>
+      <input id="email" type="email" dir="ltr" required />
+      <label for="password">كلمة المرور</label>
+      <input id="password" type="password" dir="ltr" required />
+      <button class="btn-gold" type="submit" style="width:100%; margin-top:16px;">بدء العمل</button>
+    </form>
+    <div id="loginErr" style="color:#fca5a5; margin-top:10px; font-size:0.88rem;"></div>
+  </div>
+
+  <div id="scannerBox" class="panel" style="display:none;">
+    <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+      <button id="syncBtn" class="btn-gold" type="button">مزامنة القائمة محلياً</button>
+      <button id="flushQueueBtn" class="btn-outline" type="button">رفع المعلق (<span id="qCount">0</span>)</button>
+      <button id="logoutBtn" class="btn-outline" type="button">خروج</button>
+    </div>
+
+    <div class="meta">
+      <span>التذاكر المخزنة محلياً: <strong id="cachedCount">0</strong></span>
+      <span id="netStatus"></span>
+    </div>
+
+    <div id="reader"></div>
+
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <input id="manualToken" type="text" dir="ltr" placeholder="إدخال يدوي للرمز مثلاً SCM27-XXXXXX" />
+      <button id="manualBtn" class="btn-gold" type="button">تحقق</button>
+    </div>
+
+    <div id="scanResult"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://bxxpmguovuwbjcrftfec.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Xd-aiQ-pS-NbolFg-_OvnQ_kk85Ha3I";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const CACHE_KEY = "scm27_approved_cache_v1";
+    const QUEUE_KEY = "scm27_checkin_queue_v1";
+
+    const CATEGORY_AR = {
+      "Content Creator & Media": "صُنّاع المحتوى والإعلام",
+      "Youth & Interested Audience": "الشباب والجمهور المهتم",
+      "Entrepreneurs & Project Owners": "رواد الأعمال وأصحاب المشروعات",
+      "Artists & Creatives": "الفنانون والمبدعون",
+      "Institutions, Companies & Partners": "المؤسسات والشركات والشركاء",
+      "Guests, Speakers & Media": "الضيوف والمتحدثون والإعلاميون"
+    };
+
+    let cacheMap = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+    let pendingQueue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    let lastScanned = { token: "", at: 0 };
+    let scannerStarted = false;
+
+    function saveLocal() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(cacheMap));
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(pendingQueue));
+      document.getElementById("cachedCount").textContent = Object.keys(cacheMap).length;
+      document.getElementById("qCount").textContent = pendingQueue.length;
+    }
+
+    function updateNetBadge() {
+      const el = document.getElementById("netStatus");
+      el.textContent = navigator.onLine ? "متصل بالشبكة" : "وضع عدم الاتصال (محلي)";
+      el.style.color = navigator.onLine ? "#4ade80" : "#fde047";
+    }
+
+    function showResult(cls, html) {
+      const box = document.getElementById("scanResult");
+      box.className = `result-box ${cls}`;
+      box.innerHTML = html;
+    }
+
+    async function syncCache() {
+      if (!navigator.onLine) return;
+      const { data, error } = await sb
+        .from("tickets")
+        .select("id, token, full_name, category, status, checked_in, checked_in_at")
+        .eq("status", "approved");
+
+      if (error) return showResult("warn", "تعذر تحديث القائمة المحلية: " + error.message);
+
+      const nextMap = {};
+      for (const row of (data || [])) {
+        nextMap[row.token] = row;
+      }
+      cacheMap = nextMap;
+      saveLocal();
+      await flushQueue();
+    }
+
+    async function flushQueue() {
+      if (!navigator.onLine || pendingQueue.length === 0) return;
+      const remaining = [];
+      for (const item of pendingQueue) {
+        const { error } = await sb
+          .from("tickets")
+          .update({ checked_in: true, checked_in_at: item.checked_in_at })
+          .eq("token", item.token);
+        if (error) remaining.push(item);
+      }
+      pendingQueue = remaining;
+      saveLocal();
+    }
+
+    async function handleToken(rawToken) {
+      const token = String(rawToken || "").trim().toUpperCase();
+      if (!token) return;
+
+      const now = Date.now();
+      if (token === lastScanned.token && now - lastScanned.at < 2500) return;
+      lastScanned = { token, at: now };
+
+      const record = cacheMap[token];
+      if (!record) {
+        return showResult("bad", `<strong>تذكرة غير صالحة أو غير معتمدة</strong><br /><span dir="ltr">${token}</span>`);
+      }
+
+      const catAr = CATEGORY_AR[record.category] || record.category;
+
+      if (record.checked_in) {
+        return showResult(
+          "warn",
+          `<strong>تنبيه: تم تسجيل دخول هذه التذكرة مسبقاً!</strong><br />الاسم: <strong>${record.full_name}</strong><br />الفئة: ${catAr}`
+        );
+      }
+
+      const checkedAt = new Date().toISOString();
+      record.checked_in = true;
+      record.checked_in_at = checkedAt;
+      cacheMap[token] = record;
+
+      if (navigator.onLine) {
+        const { error } = await sb
+          .from("tickets")
+          .update({ checked_in: true, checked_in_at: checkedAt })
+          .eq("token", token);
+        if (error) {
+          pendingQueue.push({ token, checked_in_at: checkedAt });
+        }
+      } else {
+        pendingQueue.push({ token, checked_in_at: checkedAt });
+      }
+
+      saveLocal();
+      showResult(
+        "ok",
+        `<strong>تم تأكيد الدخول بنجاح</strong><br />الاسم: <strong>${record.full_name}</strong><br />الفئة: ${catAr}<br /><span dir="ltr">${token}</span>`
+      );
+    }
+
+    function startCamera() {
+      if (scannerStarted) return;
+      scannerStarted = true;
+      const html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => handleToken(decodedText),
+        () => {}
+      ).catch(err => {
+        showResult("warn", "تعذر تشغيل الكاميرا، يمكنك استخدام الإدخال اليدوي: " + err);
+      });
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      });
+      if (error) document.getElementById("loginErr").textContent = "خطأ في تسجيل الدخول: " + error.message;
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => sb.auth.signOut());
+    document.getElementById("syncBtn").addEventListener("click", syncCache);
+    document.getElementById("flushQueueBtn").addEventListener("click", flushQueue);
+    document.getElementById("manualBtn").addEventListener("click", () => {
+      handleToken(document.getElementById("manualToken").value);
+    });
+
+    window.addEventListener("online", () => { updateNetBadge(); flushQueue(); });
+    window.addEventListener("offline", updateNetBadge);
+
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      updateNetBadge();
+      saveLocal();
+      if (session) {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("scannerBox").style.display = "block";
+        await syncCache();
+        startCamera();
+      } else {
+        document.getElementById("scannerBox").style.display = "none";
+        document.getElementById("loginBox").style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>
